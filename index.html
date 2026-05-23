@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Pratik | Cinematic Portfolio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Cinema', 'Inter', 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      color: #f0f0f0;
+    }
+
+    /* custom cinematic scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1a1a1a;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #e4b363;
+      border-radius: 10px;
+    }
+
+    /* main cinematic container */
+    .cinema-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, rgba(10, 10, 10, 0.96), #030303);
+      z-index: 1;
+    }
+
+    /* film grain overlay */
+    .grain-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjciIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMDYiLz48L3N2Zz4=');
+      background-repeat: repeat;
+      opacity: 0.25;
+      mix-blend-mode: overlay;
+    }
+
+    /* hero cinematic section */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .cinematic-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      filter: brightness(0.45) contrast(1.2) saturate(0.8);
+      transform: scale(1.02);
+      transition: transform 8s ease;
+    }
+
+    .hero:hover .cinematic-bg {
+      transform: scale(1.08);
+    }
+
+    .vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 90%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      z-index: 5;
+      padding: 0 2rem;
+      max-width: 1100px;
+      backdrop-filter: blur(3px);
+    }
+
+    .name-glow {
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #f5e7c8, #e4b363, #c9a450);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(228, 179, 99, 0.4);
+      animation: titleReveal 1.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .cinematic-tagline {
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      letter-spacing: 0.3rem;
+      font-weight: 300;
+      margin-top: 1rem;
+      color: #e6d5b8;
+      text-transform: uppercase;
+      word-spacing: 0.4rem;
+      border-top: 1px solid rgba(228, 179, 99, 0.5);
+      border-bottom: 1px solid rgba(228, 179, 99, 0.5);
+      display: inline-block;
+      padding: 0.8rem 0;
+      animation: fadeUp 1s 0.3s forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.4rem;
+      letter-spacing: 4px;
+      font-weight: 200;
+      color: #cdb38c;
+      writing-mode: horizontal-tb;
+      animation: bounceSoft 2s infinite;
+      cursor: pointer;
+      z-index: 12;
+    }
+
+    /* story section - cinematic reel */
+    .story-reel {
+      padding: 5rem 2rem;
+      background: #070707;
+      border-top: 1px solid rgba(228, 179, 99, 0.3);
+      border-bottom: 1px solid rgba(228, 179, 99, 0.3);
+      position: relative;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 500;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #e4b363;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 2px;
+      background: #e4b363;
+      box-shadow: 0 0 8px #e4b363;
+    }
+
+    .cinema-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .film-card {
+      background: rgba(20, 20, 24, 0.7);
+      backdrop-filter: blur(4px);
+      border-radius: 24px;
+      padding: 2rem 1.8rem;
+      width: 300px;
+      transition: all 0.4s ease;
+      border: 1px solid rgba(228, 179, 99, 0.2);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    .film-card:hover {
+      transform: translateY(-12px);
+      border-color: #e4b363;
+      box-shadow: 0 25px 40px rgba(0,0,0,0.7), 0 0 15px rgba(228,179,99,0.3);
+    }
+
+    .card-icon {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      color: #e4b363;
+    }
+
+    .film-card h3 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+    }
+
+    .film-card p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #cfcfcf;
+    }
+
+    /* director's spotlight */
+    .spotlight {
+      padding: 5rem 2rem;
+      background: linear-gradient(145deg, #0d0d0f 0%, #030303 100%);
+    }
+
+    .spotlight-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 3rem;
+    }
+
+    .spotlight-media {
+      flex: 1;
+      min-width: 260px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.6), 0 0 0 2px rgba(228,179,99,0.2);
+      transition: transform 0.5s;
+    }
+
+    .spotlight-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: grayscale(0.2) contrast(1.1);
+      transition: 0.6s;
+    }
+
+    .spotlight-media:hover img {
+      transform: scale(1.03);
+      filter: grayscale(0) contrast(1.2);
+    }
+
+    .spotlight-quote {
+      flex: 1;
+      padding: 1rem;
+    }
+
+    .spotlight-quote h2 {
+      font-size: 2rem;
+      font-weight: 500;
+      border-left: 4px solid #e4b363;
+      padding-left: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .cinematic-quote {
+      font-size: 1.35rem;
+      line-height: 1.5;
+      font-style: italic;
+      color: #e2dccd;
+      margin-bottom: 1.8rem;
+      font-weight: 300;
+    }
+
+    .signature {
+      font-family: monospace;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: #e4b363;
+    }
+
+    /* filmography reel cards */
+    .film-reel {
+      padding: 5rem 2rem;
+      background: #09090b;
+    }
+
+    .reel-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .reel-item {
+      width: 260px;
+      background: #141416;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s;
+      border-bottom: 3px solid transparent;
+    }
+
+    .reel-item:hover {
+      border-bottom: 3px solid #e4b363;
+      transform: scale(1.02);
+      background: #1c1c20;
+    }
+
+    .reel-img {
+      height: 180px;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.85);
+      transition: filter 0.4s;
+    }
+
+    .reel-item:hover .reel-img {
+      filter: brightness(1.05);
+    }
+
+    .reel-info {
+      padding: 1.2rem;
+    }
+
+    .reel-info h4 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .reel-info p {
+      font-size: 0.8rem;
+      color: #b9af97;
+      margin-top: 6px;
+    }
+
+    /* contact / curtain call */
+    .curtain-call {
+      padding: 4rem 2rem;
+      text-align: center;
+      background: #000000cc;
+      backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(228,179,99,0.4);
+      border-bottom: 1px solid rgba(228,179,99,0.4);
+    }
+
+    .curtain-call h2 {
+      font-size: 2rem;
+      letter-spacing: 6px;
+      font-weight: 400;
+    }
+
+    .contact-links {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .cinema-btn {
+      background: transparent;
+      border: 1.5px solid #e4b363;
+      padding: 0.7rem 2rem;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      color: #e4b363;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      backdrop-filter: blur(4px);
+    }
+
+    .cinema-btn:hover {
+      background: #e4b363;
+      color: #0a0a0a;
+      box-shadow: 0 0 16px #e4b363;
+      border-color: #e4b363;
+    }
+
+    /* footer */
+    .film-footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      background: #010101;
+      color: #645d4e;
+    }
+
+    /* animations */
+    @keyframes titleReveal {
+      0% {
+        opacity: 0;
+        clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%);
+        letter-spacing: 1rem;
+        filter: blur(8px);
+      }
+      100% {
+        opacity: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        letter-spacing: 0.15em;
+        filter: blur(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.6;}
+      50% { transform: translateX(-50%) translateY(12px); opacity: 1;}
+    }
+
+    /* Responsive fine-tune */
+    @media (max-width: 768px) {
+      .hero-content {
+        padding: 0 1rem;
+      }
+      .cinematic-tagline {
+        letter-spacing: 0.15rem;
+        font-size: 0.85rem;
+      }
+      .spotlight-quote h2 {
+        font-size: 1.5rem;
+      }
+      .cinematic-quote {
+        font-size: 1rem;
+      }
+      .film-card {
+        width: 260px;
+        padding: 1.5rem;
+      }
+    }
+
+    /* custom placeholder images using gradients / unsplash-like but internal style */
+    .bg-img-1 {
+      background-image: linear-gradient(125deg, #1d1a17 0%, #2c241c 100%), url('https://placehold.co/1920x1080/2a241e/white?text=CINEMATIC+FRAME');
+      background-blend-mode: overlay;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* inline image fallback: cinematic styled */
+    .poster1 { background-image: linear-gradient(135deg, #211d18, #1e1a16), url('https://picsum.photos/id/104/400/250'); background-blend-mode: overlay; background-size: cover; background-position: center; }
+    .poster2 { background-image: linear-gradient(125deg, #161412, #221d17), url('https://picsum.photos/id/106/400/250'); background-blend-mode: overlay; background-size: cover; background-position: center; }
+    .poster3 { background-image: linear-gradient(145deg, #1f1a14, #130f0b), url('https://picsum.photos/id/107/400/250'); background-blend-mode: overlay; background-size: cover; background-position: center; }
+    .poster4 { background-image: linear-gradient(135deg, #201c17, #0e0c09), url('https://picsum.photos/id/169/400/250'); background-blend-mode: overlay; background-size: cover; background-position: center; }
+    .poster5 { background-image: linear-gradient(125deg, #2f281f, #1f1912), url('https://picsum.photos/id/155/400/250'); background-blend-mode: overlay; background-size: cover; background-position: center; }
+  </style>
+</head>
+<body>
+<div class="cinema-wrapper">
+  <div class="grain-overlay"></div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="cinematic-bg bg-img-1"></div>
+    <div class="vignette"></div>
+    <div class="hero-content">
+      <h1 class="name-glow">PRATIK</h1>
+      <div class="cinematic-tagline">VISIONARY • DIRECTOR • STORYTELLER</div>
+    </div>
+    <div class="scroll-indicator" id="scrollDownBtn">⌄ SCROLL ⌄</div>
+  </section>
+
+  <!-- Story / Philosophy Reel -->
+  <section class="story-reel">
+    <h2 class="section-title">THE CINEMATIC SOUL</h2>
+    <div class="cinema-grid">
+      <div class="film-card">
+        <div class="card-icon">🎬</div>
+        <h3>DIRECTOR'S EYE</h3>
+        <p>Every frame breathes emotion. Pratik crafts visual poetry that transcends conventional storytelling.</p>
+      </div>
+      <div class="film-card">
+        <div class="card-icon">🎞️</div>
+        <h3>VISUAL ALCHEMY</h3>
+        <p>Light, shadow, and composition fuse into a visceral language that haunts long after credits roll.</p>
+      </div>
+      <div class="film-card">
+        <div class="card-icon">🏆</div>
+        <h3>AWARD-WINNING</h3>
+        <p>Recognized globally for avant-garde narratives & cinematic excellence. A new wave icon.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spotlight - Director's monologue -->
+  <section class="spotlight">
+    <div class="spotlight-container">
+      <div class="spotlight-media">
+        <!-- cinematic style portrait placeholder (cinematic black & white tone) -->
+        <img src="https://picsum.photos/id/64/600/700" alt="Pratik cinematic portrait" style="object-fit: cover; width:100%; height: auto;">
+      </div>
+      <div class="spotlight-quote">
+        <h2>THE DIRECTOR'S CUT</h2>
+        <div class="cinematic-quote">
+          “Cinema is not about frames, it’s about the silence between dialogues. I tell stories that bleed truth, draped in shadows and golden hour lies.”
+        </div>
+        <div class="signature">— Pratik, 2025</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filmography Reel Section -->
+  <section class="film-reel">
+    <h2 class="section-title">CINEMATIC WORKS</h2>
+    <div class="reel-scroll">
+      <div class="reel-item">
+        <div class="reel-img poster1"></div>
+        <div class="reel-info">
+          <h4>ECHOES OF DUST</h4>
+          <p>2024 · Drama · 1h 48min</p>
+        </div>
+      </div>
+      <div class="reel-item">
+        <div class="reel-img poster2"></div>
+        <div class="reel-info">
+          <h4>MIDNIGHT CHRONICLES</h4>
+          <p>2023 · Neo-noir · 2h 12min</p>
+        </div>
+      </div>
+      <div class="reel-item">
+        <div class="reel-img poster3"></div>
+        <div class="reel-info">
+          <h4>THE LAST FRAME</h4>
+          <p>2022 · Art House · 1h 34min</p>
+        </div>
+      </div>
+      <div class="reel-item">
+        <div class="reel-img poster4"></div>
+        <div class="reel-info">
+          <h4>VERMILLION SKY</h4>
+          <p>2025 · Upcoming · Teaser</p>
+        </div>
+      </div>
+      <div class="reel-item">
+        <div class="reel-img poster5"></div>
+        <div class="reel-info">
+          <h4>SHADOW PLAY</h4>
+          <p>2021 · Short Film</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / curtain call -->
+  <section class="curtain-call">
+    <h2>CONTACT PRATIK</h2>
+    <div class="contact-links">
+      <a href="#" class="cinema-btn">MANAGEMENT</a>
+      <a href="#" class="cinema-btn">PRESS KIT</a>
+      <a href="#" class="cinema-btn">PRATIK@CINEMA.ART</a>
+    </div>
+    <p style="margin-top: 2rem; font-size: 0.8rem; letter-spacing: 2px;">BEHIND THE LENS · NEW WAVE CINEMA</p>
+  </section>
+
+  <footer class="film-footer">
+    <p>© 2025 PRATIK CINEMATIC — All frames reserved. The art of storytelling.</p>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // Smooth scroll to next section on clicking scroll indicator
+    const scrollBtn = document.getElementById('scrollDownBtn');
+    if(scrollBtn) {
+      scrollBtn.addEventListener('click', () => {
+        const storySection = document.querySelector('.story-reel');
+        if(storySection) {
+          storySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    // optional cinematic cursor trail or interaction (light effect on hover for cards)
+    const cards = document.querySelectorAll('.film-card, .reel-item, .cinema-btn');
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', (e) => {
+        // subtle audio-less enhancement: just a class to add dynamic
+        card.style.transition = 'all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+      });
+    });
+
+    // little cinematic parallax effect on hero image (mouse move)
+    const hero = document.querySelector('.hero');
+    const bgImg = document.querySelector('.cinematic-bg');
+    if(hero && bgImg) {
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const xAxis = (e.clientX - rect.left) / rect.width - 0.5;
+        const yAxis = (e.clientY - rect.top) / rect.height - 0.5;
+        bgImg.style.transform = `scale(1.05) translate(${xAxis * 8}px, ${yAxis * 6}px)`;
+      });
+      hero.addEventListener('mouseleave', () => {
+        bgImg.style.transform = 'scale(1.02) translate(0px, 0px)';
+      });
+    }
+    
+    // create a fade cinematic sequence on window load
+    window.addEventListener('load', () => {
+      document.body.style.opacity = '0';
+      document.body.style.transition = 'opacity 1.2s ease';
+      document.body.style.opacity = '1';
+      // reset if needed
+      setTimeout(() => {
+        document.body.style.transition = '';
+      }, 1300);
+    });
+    document.body.style.opacity = '0';
+    setTimeout(() => { document.body.style.opacity = '1'; }, 80);
+  })();
+</script>
+</body>
+</html>
